@@ -1,0 +1,21 @@
+ERCIYES KALEM v2.1
+==================
+KURULUM (bir kere kurulur, sonra kısayoldan açılır)
+GitHub'a bu klasörün tüm dosyalarını yükleyin (erciyes_kalem.py, logo_data.py, logo.ico,
+logo.png, kurulum.iss, erciyes-kalem.desktop ve .github klasörü).
+Actions > "Erciyes Kalem Derle" > Run workflow. 5-8 dk sonra Artifacts bölümünden:
+  - Erciyes-Kalem-Windows-Kurulum -> ErciyesKalem_Kurulum.exe
+        Çift tıklayın, İleri > İleri. Masaüstü ve Başlat menüsüne logolu kısayol gelir.
+        Yönetici izni gerekmez.
+  - Erciyes-Kalem-Pardus-Kurulum  -> erciyes-kalem_2.1_amd64.deb
+        Çift tıklayıp Paket Yükleyici ile kurun (veya: sudo apt install ./erciyes-kalem_2.1_amd64.deb).
+        Uygulama menüsünde logolu "Erciyes Kalem" olarak görünür; wmctrl, libx11-6 ve libxtst6 otomatik kurulur.
+
+KULLANIM
+- Açılışta pencereler küçük resimli kartlar olarak gelir, dokunmanız yeterli.
+- Kalem sadece seçilen pencere öndeyken görünür (Alt+Tab'ta gizlenir).
+- Sağ üstteki LOGO: tutup sürükleyin = taşır, kısa dokunun = araç çubuğunu logoya küçültür/açar.
+- Gökkuşağı butonu: seçili renk yuvasını palette değiştirir.
+- Ayarlar sekmesi: arayüz boyutu, Yatay/Dikey, Pencere Değiştir, Renkleri Sıfırla.
+
+PARDUS: X11 oturumu gerekir (ETAP'ta girişte "GNOME on Xorg").

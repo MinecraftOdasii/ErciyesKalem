@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Erciyes Kalem
+Comment=Akıllı tahta için ekran kalemi
+Exec=/usr/bin/erciyes-kalem
+Icon=erciyes-kalem
+Terminal=false
+Categories=Education;Utility;
+StartupNotify=false

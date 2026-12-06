@@ -1,0 +1,60 @@
+name: Erciyes Kalem Derle
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main, master]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pyside6 pyinstaller
+      - run: pyinstaller --noconsole --onefile --icon logo.ico --name "Erciyes Kalem" erciyes_kalem.py
+      - name: Inno Setup kur
+        run: choco install innosetup -y --no-progress
+      - name: Kurulum dosyasını üret
+        shell: pwsh
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" kurulum.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Erciyes-Kalem-Windows-Kurulum
+          path: Output/ErciyesKalem_Kurulum.exe
+
+  pardus:
+    runs-on: ubuntu-latest
+    container: debian:12        # Pardus 23 ile aynı taban (eski glibc = Pardus'ta çalışır)
+    steps:
+      - run: |
+          apt-get update
+          apt-get install -y git ca-certificates python3 python3-pip python3-venv binutils dpkg-dev \
+            libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 \
+            libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
+            libxcb-xinerama0 libxcb-xkb1 libdbus-1-3 libglib2.0-0 libfontconfig1
+      - uses: actions/checkout@v4
+      - name: Derle ve .deb paketi oluştur
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install pyside6 pyinstaller
+          pyinstaller --onefile --name erciyes-kalem erciyes_kalem.py
+          P=erciyes-kalem_2.1_amd64
+          mkdir -p $P/DEBIAN $P/opt/erciyes-kalem $P/usr/bin $P/usr/share/applications \
+                   $P/usr/share/icons/hicolor/256x256/apps
+          cp dist/erciyes-kalem $P/opt/erciyes-kalem/erciyes-kalem
+          chmod 755 $P/opt/erciyes-kalem/erciyes-kalem
+          ln -s /opt/erciyes-kalem/erciyes-kalem $P/usr/bin/erciyes-kalem
+          cp erciyes-kalem.desktop $P/usr/share/applications/
+          cp logo.png $P/usr/share/icons/hicolor/256x256/apps/erciyes-kalem.png
+          printf '%s\n' \
+            'Package: erciyes-kalem' 'Version: 2.1' 'Section: education' 'Priority: optional' \
+            'Architecture: amd64' 'Depends: wmctrl, libx11-6, libxtst6' 'Maintainer: Erciyes <erciyes@localhost>' \
+            'Description: Erciyes Kalem - akilli tahta ekran kalemi' > $P/DEBIAN/control
+          dpkg-deb --build --root-owner-group $P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Erciyes-Kalem-Pardus-Kurulum
+          path: erciyes-kalem_2.1_amd64.deb
